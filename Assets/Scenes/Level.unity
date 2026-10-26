@@ -963,7 +963,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d1cc2f168bf158647b10f5bd4fe6bbba, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  energyAmount: 3
+  playerPosition: {fileID: 0}
+  playerXChecker: 0
+  energyIncrement: 0
+  energyAmount: 0
   hasEnergy: 0
 --- !u!1 &817486357
 GameObject:
