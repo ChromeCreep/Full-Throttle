@@ -448,7 +448,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.5141385}
+  m_Offset: {x: -0.002994597, y: -0.5141385}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -458,7 +458,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1, y: 0.06627691}
+  m_Size: {x: 0.89818347, y: 0.06627691}
   m_EdgeRadius: 0
 --- !u!4 &379503945
 Transform:
@@ -964,7 +964,7 @@ MonoBehaviour:
   jumpBuffered: 0
   fastFallSpeed: 10
   fastFallActive: 0
-  coyoteTimer: 0.2
+  coyoteTimer: 0.08
   coyoteTime: 0
   justJumped: 0
 --- !u!114 &640606269

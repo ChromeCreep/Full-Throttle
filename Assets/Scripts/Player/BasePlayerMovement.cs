@@ -7,6 +7,7 @@ using UnityEngine.InputSystem.XR;
 
 public class BasePlayerMovement : MonoBehaviour
 {
+    #region Variables
     private EnergyController energyUsage;
     private float energyAmount;
 
@@ -42,6 +43,7 @@ public class BasePlayerMovement : MonoBehaviour
 
     private IEnumerator jumpBufferLogic;
     private IEnumerator coyoteTimeLogic;
+    #endregion
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -63,6 +65,7 @@ public class BasePlayerMovement : MonoBehaviour
         FastFall();
     }
 
+    #region Movement Logic
     public void Move(InputAction.CallbackContext context)
     {
         horizontalValue = context.ReadValue<Vector2>().x;
@@ -72,8 +75,10 @@ public class BasePlayerMovement : MonoBehaviour
     {
         rb.linearVelocity = new Vector2(horizontalValue * moveSpeed, rb.linearVelocity.y);
     }
+    #endregion
 
-    public void Jump(InputAction.CallbackContext context) 
+    #region Jump Logic
+    public void Jump(InputAction.CallbackContext context)
     {
         // Run jump logic when jump button is pressed.
         if (context.performed)
@@ -92,7 +97,6 @@ public class BasePlayerMovement : MonoBehaviour
 
     private void JumpLogic()
     {
-
         if ((coyoteTime && jumpBuffered) || (isGrounded && jumpBuffered))
         {
             if (!justJumped)
@@ -114,7 +118,9 @@ public class BasePlayerMovement : MonoBehaviour
             }
         }
     }
+    #endregion
 
+    #region Jump IEnums
     IEnumerator HasJumped()
     {
         justJumped = true;
@@ -145,6 +151,7 @@ public class BasePlayerMovement : MonoBehaviour
         coyoteTime = false;
         coyoteTimer = coyoteTimerOG;
     }
+    #endregion
 
     #region Collision
     private void OnTriggerEnter2D(Collider2D other)
