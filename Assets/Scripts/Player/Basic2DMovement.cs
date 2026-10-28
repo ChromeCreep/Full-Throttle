@@ -184,21 +184,21 @@ public class Basic2DMovement : MonoBehaviour
         }
     }
 
-    private void OnTriggerEnter2D(Collider2D other)
-    {
-        if (other.CompareTag("Ground"))
-        {
-            isGrounded = true;
-            rb.gravityScale = originalGravityScale;
-            fastFallActive = false;
-        }
-    }
+    //private void OnTriggerEnter2D(Collider2D other)
+    //{
+    //    if (other.CompareTag("Ground"))
+    //    {
+    //        isGrounded = true;
+    //        rb.gravityScale = originalGravityScale;
+    //        fastFallActive = false;
+    //    }
+    //}
 
-    private void OnTriggerExit2D(Collider2D other)
-    {
-        if (other.CompareTag("Ground"))
-        {
-            isGrounded = false;
-        }
-    }
+    //private void OnTriggerExit2D(Collider2D other)
+    //{
+    //    if (other.CompareTag("Ground"))
+    //    {
+    //        isGrounded = false;
+    //    }
+    //}
 }
