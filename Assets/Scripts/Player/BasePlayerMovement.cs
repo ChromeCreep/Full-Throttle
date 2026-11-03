@@ -4,10 +4,10 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.XR;
 
-
 public class BasePlayerMovement : MonoBehaviour
 {
     #region Variables
+    // Used from other scripts.
     private EnergyController energyUsage;
     private float energyAmount;
 
@@ -20,8 +20,11 @@ public class BasePlayerMovement : MonoBehaviour
     // Variables important to the player jumping.
     [Header("Jump Settings")]
     [SerializeField] private float jumpHeight;
-    [SerializeField] private BoxCollider2D groundedChecker;
-    public bool isGrounded = true;
+    [SerializeField] private Transform groundedChecker;
+    [SerializeField] private float groundedCheckRadius;
+    [SerializeField] private LayerMask groundLayer;
+    public bool hasJumped;
+    public bool isGrounded;
 
     // Variables to allow jump buffering.
     [Header("Jump Buffer Settings")]
@@ -40,6 +43,12 @@ public class BasePlayerMovement : MonoBehaviour
     private float originalCoyoteTimer;
     public bool coyoteTime = false;
     public bool justJumped;
+
+    [Header("Wall Interaction Settings")]
+    [SerializeField] private CircleCollider2D wallChecker;
+    [SerializeField] private float wallSlideSpeed;
+    [SerializeField] private float wallCheckDistance;
+    [SerializeField] private Vector2 wallJumpForce;
 
     private IEnumerator jumpBufferLogic;
     private IEnumerator coyoteTimeLogic;
@@ -63,6 +72,7 @@ public class BasePlayerMovement : MonoBehaviour
 
         JumpLogic();
         FastFall();
+        isGrounded = CheckGrounded();
     }
 
     #region Movement Logic
@@ -78,6 +88,11 @@ public class BasePlayerMovement : MonoBehaviour
     #endregion
 
     #region Jump Logic
+    private bool CheckGrounded()
+    {
+        return Physics2D.OverlapCircle(groundedChecker.position, groundedCheckRadius, groundLayer);
+    }
+
     public void Jump(InputAction.CallbackContext context)
     {
         // Run jump logic when jump button is pressed.
@@ -106,17 +121,59 @@ public class BasePlayerMovement : MonoBehaviour
                 StartCoroutine(HasJumped());
             }
         }
+
+        if (!justJumped && !isGrounded && !hasJumped)
+        {
+            coyoteTimeLogic = CoyoteTimer();
+            StartCoroutine(coyoteTimeLogic);
+        }
+
+        if(hasJumped)
+        {
+            if(isGrounded)
+            {
+                hasJumped = false;
+            }
+        }
     }
 
     private void FastFall()
     {
         if (fastFallActive)
         {
-            if (isGrounded == false)
+            if (!isGrounded)
             {
                 rb.gravityScale = fastFallSpeed;
             }
+            else if (isGrounded)
+            {
+                fastFallActive = false;
+                rb.gravityScale = originalGravityScale;
+            }
         }
+    }
+    #endregion
+
+    #region Wall Interaction Logic
+
+    private void TouchingWall()
+    {
+        Vector2 checkPos = (Vector2)transform.position + Vector2.right * horizontalValue * wallCheckDistance;
+        Physics2D.OverlapCircle(checkPos, groundedCheckRadius, groundLayer);
+    }
+    private void WallHang()
+    {
+       
+    }
+
+    private void WallJump()
+    {
+
+    }
+
+    private void WallSlide()
+    {
+
     }
     #endregion
 
@@ -124,6 +181,7 @@ public class BasePlayerMovement : MonoBehaviour
     IEnumerator HasJumped()
     {
         justJumped = true;
+        hasJumped = true;
 
         yield return new WaitForSeconds(jumpBufferTimer);
 
@@ -158,10 +216,6 @@ public class BasePlayerMovement : MonoBehaviour
     {
         if (other.CompareTag("Ground"))
         {
-            rb.gravityScale = originalGravityScale;
-
-            isGrounded = true;
-            fastFallActive = false;
         }
     }
 
@@ -169,13 +223,6 @@ public class BasePlayerMovement : MonoBehaviour
     {
         if (other.CompareTag("Ground"))
         {
-            isGrounded = false;
-
-            if (!justJumped)
-            {
-                coyoteTimeLogic = CoyoteTimer();
-                StartCoroutine(coyoteTimeLogic);
-            }
         }
     }
     #endregion
