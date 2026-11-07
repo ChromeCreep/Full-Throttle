@@ -14,8 +14,19 @@ public class BasePlayerMovement : MonoBehaviour
     // Variables important to the player moving.
     [Header("Movement Settings")]
     [SerializeField] private float moveSpeed;
+    [SerializeField] private float maxMoveSpeed;
     private Rigidbody2D rb;
     private float horizontalValue;
+
+    public float moveAcceleration; //The speed at which our player accelerates to max speed, can be set to runMaxSpeed for instant acceleration down to 0 for none at all
+    [HideInInspector] public float moveAccelAmount; //The actual force (multiplied with speedDiff) applied to the player.
+    public float moveDecceleration; //The speed at which our player decelerates from their current speed, can be set to runMaxSpeed for instant deceleration down to 0 for none at all
+    [HideInInspector] public float moveDeccelAmount; //Actual force (multiplied with speedDiff) applied to the player .
+    [Space(5)]
+    [Range(0f, 1)] public float accelInAir; //Multipliers applied to acceleration rate when airborne.
+    [Range(0f, 1)] public float deccelInAir;
+    [Space(5)]
+    public bool doConserveMomentum = true;
 
     // Variables important to the player jumping.
     [Header("Jump Settings")]
@@ -25,6 +36,8 @@ public class BasePlayerMovement : MonoBehaviour
     [SerializeField] private LayerMask groundLayer;
     public bool hasJumped;
     public bool isGrounded;
+    public float LastOnGroundTime { get; private set; }
+
 
     // Variables to allow jump buffering.
     [Header("Jump Buffer Settings")]
@@ -74,26 +87,26 @@ public class BasePlayerMovement : MonoBehaviour
     }
 
     // Update is called once per frame
-void Update()
-{
-    isGrounded = CheckGrounded();
-    GroundedChecks();
+    void Update()
+    {
+        isGrounded = CheckGrounded();
+        GroundedChecks();
 
-    // Movement Logic
-    if(!hasWallJumped)
-    MovementLogic();
+        // Movement Logic
+        if(!hasWallJumped)
+        MovementLogic();
 
-    // Wall Interaction Logic
-    TouchingWall();
-    WallJump();
-    WallHang();
-    WallSlide();
+        // Wall Interaction Logic
+        TouchingWall();
+        WallJump();
+        WallHang();
+        WallSlide();
 
-    // Jumping Logic
-    JumpLogic();
-    StartCoyoteTime();
-    FastFall();
-}
+        // Jumping Logic
+        JumpLogic();
+        StartCoyoteTime();
+        FastFall();
+    }
     #endregion
 
     #region Movement Logic
@@ -104,7 +117,29 @@ void Update()
 
     private void MovementLogic()
     {
-        rb.linearVelocity = new Vector2(horizontalValue * moveSpeed, rb.linearVelocity.y);
+        float lerpAmount = 1;
+
+        // Calculate the direction we want to move in and our desired velocity.
+        float targetSpeed = horizontalValue * maxMoveSpeed;
+        // We can reduce are control using Lerp() this smooths changes to are direction and speed.
+        targetSpeed = Mathf.Lerp(rb.linearVelocityX, targetSpeed, lerpAmount);
+
+        float accelRate;
+
+        // Gets an acceleration value based on if we are accelerating (includes turning) 
+        // or trying to decelerate (stop). As well as applying a multiplier if we're air borne.
+        if (isGrounded)
+            accelRate = (Mathf.Abs(targetSpeed) > 0.01f) ? moveAccelAmount : moveDeccelAmount;
+        else
+            accelRate = (Mathf.Abs(targetSpeed) > 0.01f) ? moveAccelAmount * accelInAir : moveDeccelAmount * deccelInAir;
+
+        float speedDif = targetSpeed - rb.linearVelocityX;
+        // Calculate force along x-axis to apply to the player.
+
+        float movement = speedDif * accelRate;
+
+        //Convert this to a vector and apply to rigidbody
+        rb.AddForce(movement * Vector2.right, ForceMode2D.Force);
     }
 
     #endregion
@@ -204,16 +239,13 @@ void Update()
         if (horizontalValue != 0)
         {
             if (horizontalValue > 0)
-            {
                 wallDirection = 1;
-            }
             else if (horizontalValue < 0)
-            {
                 wallDirection = -1;
-            }
         }
         else
         {
+            // CHANGE TO MAKE WALL DETECT RADIUS 0.
             wallDirection = 100000;
         }
 
@@ -232,9 +264,7 @@ void Update()
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);
         }
         else
-        {
             isWallHanging = false;
-        }
     }
 
     private void WallJump()
@@ -300,13 +330,11 @@ void Update()
 
     IEnumerator JumpBuffer()
     {
-        float jumpBufferTimerOG = jumpBufferTimer;
         jumpBuffered = true;
 
         yield return new WaitForSeconds(jumpBufferTimer);
 
         jumpBuffered = false;
-        jumpBufferTimer = jumpBufferTimerOG;
     }
 
     IEnumerator WallJumpTimer()
@@ -322,18 +350,24 @@ void Update()
 
     IEnumerator CoyoteTimer()
     {
-        //float coyoteTimerOG = coyoteTimer;
         coyoteTime = true;
 
         yield return new WaitForSeconds(coyoteTimer);
 
         coyoteTime = false;
         coyoteTimeAlreadyActived = true;
-        //coyoteTimer = coyoteTimerOG;
     }
     #endregion
 
     #region Collision
 
     #endregion
+
+    //Unity Callback, called when the inspector updates
+    private void OnValidate()
+    {
+        //Calculate are run acceleration & deceleration forces using formula: amount = ((1 / Time.fixedDeltaTime) * acceleration) / runMaxSpeed
+        moveAccelAmount = (50 * moveAcceleration) / maxMoveSpeed;
+        moveDeccelAmount = (50 * moveDecceleration) / maxMoveSpeed;
+    }
 }
