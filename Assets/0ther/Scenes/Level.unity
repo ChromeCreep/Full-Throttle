@@ -1052,6 +1052,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BasePlayerMovement
   moveSpeed: 10
+  maxMoveSpeed: 15
+  moveAcceleration: 0.5
+  moveAccelAmount: 1.6666666
+  moveDecceleration: 0.3
+  moveDeccelAmount: 1
+  accelInAir: 0.6
+  deccelInAir: 0.5
+  doConserveMomentum: 1
   jumpHeight: 23
   groundedChecker: {fileID: 379503945}
   groundedCheckRadius: 0.1
