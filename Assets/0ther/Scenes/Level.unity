@@ -553,7 +553,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &379503945
 Transform:
   m_ObjectHideFlags: 0
@@ -1054,22 +1054,24 @@ MonoBehaviour:
   moveSpeed: 10
   jumpHeight: 23
   groundedChecker: {fileID: 379503945}
-  groundedCheckRadius: 0.3
+  groundedCheckRadius: 0.1
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
   hasJumped: 0
+  isGrounded: 0
   jumpBufferTimer: 0.1
   jumpBuffered: 0
   fastFallSpeed: 10
   fastFallActive: 0
-  coyoteTimer: 0.08
+  coyoteTimer: 0.5
   coyoteTime: 0
   justJumped: 0
-  wallChecker: {fileID: 0}
-  wallSlideSpeed: 0
-  wallCheckDistance: 0
-  wallJumpForce: {x: 0, y: 0}
+  wallCheckerRadius: 0.4
+  wallSlideSpeed: 3.5
+  wallCheckDistance: 0.5
+  wallJumpForce: {x: 13, y: 25}
+  wallJumpTimer: 0
 --- !u!114 &640606269
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1348,7 +1350,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1517376843
 Transform:
   m_ObjectHideFlags: 0

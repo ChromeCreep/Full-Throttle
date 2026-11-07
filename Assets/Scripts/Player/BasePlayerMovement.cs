@@ -45,15 +45,23 @@ public class BasePlayerMovement : MonoBehaviour
     public bool justJumped;
 
     [Header("Wall Interaction Settings")]
-    [SerializeField] private CircleCollider2D wallChecker;
+    [SerializeField] private float wallCheckerRadius;
+    private int wallDirection;
     [SerializeField] private float wallSlideSpeed;
     [SerializeField] private float wallCheckDistance;
     [SerializeField] private Vector2 wallJumpForce;
+    [SerializeField] private float wallJumpTimer;
+    private bool hasWallJumped;
+    private bool isTouchingWall;
+    private bool isWallSliding;
+    private bool isWallHanging;
+
 
     private IEnumerator jumpBufferLogic;
     private IEnumerator coyoteTimeLogic;
     #endregion
 
+    #region Base Functions
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -66,14 +74,27 @@ public class BasePlayerMovement : MonoBehaviour
     }
 
     // Update is called once per frame
-    void Update()
-    {
-        MovementLogic();
+void Update()
+{
+    isGrounded = CheckGrounded();
+    GroundedChecks();
 
-        JumpLogic();
-        FastFall();
-        isGrounded = CheckGrounded();
-    }
+    // Movement Logic
+    if(!hasWallJumped)
+    MovementLogic();
+
+    // Wall Interaction Logic
+    TouchingWall();
+    WallJump();
+    WallHang();
+    WallSlide();
+
+    // Jumping Logic
+    JumpLogic();
+    StartCoyoteTime();
+    FastFall();
+}
+    #endregion
 
     #region Movement Logic
     public void Move(InputAction.CallbackContext context)
@@ -85,12 +106,25 @@ public class BasePlayerMovement : MonoBehaviour
     {
         rb.linearVelocity = new Vector2(horizontalValue * moveSpeed, rb.linearVelocity.y);
     }
+
     #endregion
 
     #region Jump Logic
     private bool CheckGrounded()
     {
         return Physics2D.OverlapCircle(groundedChecker.position, groundedCheckRadius, groundLayer);
+    }
+
+    void GroundedChecks()
+    {
+        // If the player has jumped and is landing.
+        if (hasJumped && !justJumped)
+        {
+            if (isGrounded)
+            {
+                hasJumped = false;
+            }
+        }
     }
 
     public void Jump(InputAction.CallbackContext context)
@@ -100,8 +134,6 @@ public class BasePlayerMovement : MonoBehaviour
         {
             jumpBufferLogic = JumpBuffer();
             StartCoroutine(jumpBufferLogic);
-
-            Debug.Log("Jump Input Pressed!");
         }
         // Trigger fast fall if they let go of the jump button.
         else if (context.canceled && !isGrounded)
@@ -117,28 +149,38 @@ public class BasePlayerMovement : MonoBehaviour
             if (!justJumped)
             {
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpHeight);
+                coyoteTime = false;
 
                 StartCoroutine(HasJumped());
+                Debug.Log("Ground Jump");
             }
         }
+    }
 
-        if (!justJumped && !isGrounded && !hasJumped)
+    void StartCoyoteTime()
+    {
+        if(!coyoteTimeAlreadyActived && !hasJumped)
         {
-            coyoteTimeLogic = CoyoteTimer();
-            StartCoroutine(coyoteTimeLogic);
-        }
-
-        if(hasJumped)
-        {
-            if(isGrounded)
+            if(!coyoteTime && !isGrounded)
             {
-                hasJumped = false;
+                coyoteTimeLogic = CoyoteTimer();
+                StartCoroutine(coyoteTimeLogic);
             }
+        }
+        else
+        {
+            coyoteTime = false;
+        }
+
+        if (isGrounded)
+        {
+            coyoteTimeAlreadyActived = false;
         }
     }
 
     private void FastFall()
     {
+        // If the player is fast falling, make them fall faster. (Holy coding.)
         if (fastFallActive)
         {
             if (!isGrounded)
@@ -158,23 +200,91 @@ public class BasePlayerMovement : MonoBehaviour
 
     private void TouchingWall()
     {
-        Vector2 checkPos = (Vector2)transform.position + Vector2.right * horizontalValue * wallCheckDistance;
-        Physics2D.OverlapCircle(checkPos, groundedCheckRadius, groundLayer);
+        // Determine which direction the player is facing.
+        if (horizontalValue != 0)
+        {
+            if (horizontalValue > 0)
+            {
+                wallDirection = 1;
+            }
+            else if (horizontalValue < 0)
+            {
+                wallDirection = -1;
+            }
+        }
+        else
+        {
+            wallDirection = 100000;
+        }
+
+        // Calculate detection position from Transform center.
+        Vector2 checkPos = (Vector2)transform.position + Vector2.right * wallDirection * wallCheckDistance;
+
+        // Check for walls.
+        isTouchingWall = Physics2D.OverlapCircle(checkPos, wallCheckerRadius, groundLayer) != null;
     }
+
     private void WallHang()
     {
-       
+        if (isTouchingWall && !isGrounded && rb.linearVelocity.y <= 0)
+        {
+            isWallHanging = true;
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);
+        }
+        else
+        {
+            isWallHanging = false;
+        }
     }
 
     private void WallJump()
     {
+        if (isTouchingWall && !isGrounded && !justJumped && jumpBuffered)
+        {
+            // Launch the player away from the wall.
+            rb.linearVelocity = new Vector2(-wallDirection * wallJumpForce.x, wallJumpForce.y);
 
+            // Reset jump states.
+            jumpBuffered = false;
+            coyoteTime = false;
+            hasJumped = true;
+            justJumped = true;
+
+            // Disable wall interactions.
+            isWallHanging = false;
+            isWallSliding = false;
+
+            // Allow the player to jump again after leaving the wall.
+            StartCoroutine(HasJumped());
+            StartCoroutine(WallJumpTimer());
+
+            Debug.Log("Wall Jump");
+        }
+    }
+
+    private void OnDrawGizmos()
+    {
+        Gizmos.color = Color.red;
+
+        Vector2 checkPos = (Vector2)transform.position + Vector2.right * wallDirection * wallCheckDistance;
+
+        Gizmos.DrawWireSphere(checkPos, wallCheckerRadius);
     }
 
     private void WallSlide()
     {
+        if (isTouchingWall && !isGrounded && rb.linearVelocity.y < 0)
+        {
+            isWallSliding = true;
 
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, -wallSlideSpeed));
+        }
+        else
+        {
+            isWallSliding = false;
+        }
     }
+
     #endregion
 
     #region Jump IEnums
@@ -199,31 +309,31 @@ public class BasePlayerMovement : MonoBehaviour
         jumpBufferTimer = jumpBufferTimerOG;
     }
 
+    IEnumerator WallJumpTimer()
+    {
+        hasWallJumped = true;
+
+        yield return new WaitForSeconds(wallJumpTimer);
+
+        hasWallJumped = false;
+    }
+
+    bool coyoteTimeAlreadyActived;
+
     IEnumerator CoyoteTimer()
     {
-        float coyoteTimerOG = coyoteTimer;
+        //float coyoteTimerOG = coyoteTimer;
         coyoteTime = true;
 
         yield return new WaitForSeconds(coyoteTimer);
 
         coyoteTime = false;
-        coyoteTimer = coyoteTimerOG;
+        coyoteTimeAlreadyActived = true;
+        //coyoteTimer = coyoteTimerOG;
     }
     #endregion
 
     #region Collision
-    private void OnTriggerEnter2D(Collider2D other)
-    {
-        if (other.CompareTag("Ground"))
-        {
-        }
-    }
 
-    private void OnTriggerExit2D(Collider2D other)
-    {
-        if (other.CompareTag("Ground"))
-        {
-        }
-    }
     #endregion
 }
