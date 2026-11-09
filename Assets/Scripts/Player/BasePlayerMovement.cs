@@ -18,6 +18,7 @@ public class BasePlayerMovement : MonoBehaviour
     private Rigidbody2D rb;
     private float horizontalValue;
 
+    [Header("Acceleration Settings")]
     public float moveAcceleration; //The speed at which our player accelerates to max speed, can be set to runMaxSpeed for instant acceleration down to 0 for none at all
     [HideInInspector] public float moveAccelAmount; //The actual force (multiplied with speedDiff) applied to the player.
     public float moveDecceleration; //The speed at which our player decelerates from their current speed, can be set to runMaxSpeed for instant deceleration down to 0 for none at all
@@ -26,7 +27,6 @@ public class BasePlayerMovement : MonoBehaviour
     [Range(0f, 1)] public float accelInAir; //Multipliers applied to acceleration rate when airborne.
     [Range(0f, 1)] public float deccelInAir;
     [Space(5)]
-    public bool doConserveMomentum = true;
 
     // Variables important to the player jumping.
     [Header("Jump Settings")]
@@ -36,24 +36,19 @@ public class BasePlayerMovement : MonoBehaviour
     [SerializeField] private LayerMask groundLayer;
     public bool hasJumped;
     public bool isGrounded;
-    public float LastOnGroundTime { get; private set; }
-
 
     // Variables to allow jump buffering.
     [Header("Jump Buffer Settings")]
     [SerializeField] private float jumpBufferTimer;
-    private float originalJumpBufferTimer;
     public bool jumpBuffered = false;
 
     [Header("Fast Fall Properties")]
     [SerializeField] private float fastFallSpeed;
     public bool fastFallActive = false;
     private float originalGravityScale;
-    private float yVelocity;
 
     [Header("Coyote Time Settings")]
     [SerializeField] private float coyoteTimer;
-    private float originalCoyoteTimer;
     public bool coyoteTime = false;
     public bool justJumped;
 
@@ -128,6 +123,10 @@ public class BasePlayerMovement : MonoBehaviour
 
         // Gets an acceleration value based on if we are accelerating (includes turning) 
         // or trying to decelerate (stop). As well as applying a multiplier if we're air borne.
+
+        // To understand the syntax, understand this: The ? operator is an if statment, whereas the : operator is an else statement.
+        // So what this is saying is if the targetspeed is above the bare minimum, then accelerate, else, deccelerate.
+        // It's shorthand basically.
         if (isGrounded)
             accelRate = (Mathf.Abs(targetSpeed) > 0.01f) ? moveAccelAmount : moveDeccelAmount;
         else
@@ -292,15 +291,6 @@ public class BasePlayerMovement : MonoBehaviour
         }
     }
 
-    private void OnDrawGizmos()
-    {
-        Gizmos.color = Color.red;
-
-        Vector2 checkPos = (Vector2)transform.position + Vector2.right * wallDirection * wallCheckDistance;
-
-        Gizmos.DrawWireSphere(checkPos, wallCheckerRadius);
-    }
-
     private void WallSlide()
     {
         if (isTouchingWall && !isGrounded && rb.linearVelocity.y < 0)
@@ -314,6 +304,7 @@ public class BasePlayerMovement : MonoBehaviour
             isWallSliding = false;
         }
     }
+
 
     #endregion
 
@@ -363,10 +354,20 @@ public class BasePlayerMovement : MonoBehaviour
 
     #endregion
 
-    //Unity Callback, called when the inspector updates
+    private void OnDrawGizmos()
+    {
+        // Wall Detection Radius
+        Gizmos.color = Color.red;
+        Vector2 checkPos = (Vector2)transform.position + Vector2.right * wallDirection * wallCheckDistance;
+        Gizmos.DrawWireSphere(checkPos, wallCheckerRadius);
+
+
+    }
+
+    // Unity Callback, called when the inspector updates.
     private void OnValidate()
     {
-        //Calculate are run acceleration & deceleration forces using formula: amount = ((1 / Time.fixedDeltaTime) * acceleration) / runMaxSpeed
+        // Calculate our run acceleration & deceleration forces using formula: amount = ((1 / Time.fixedDeltaTime) * acceleration) / runMaxSpeed.
         moveAccelAmount = (50 * moveAcceleration) / maxMoveSpeed;
         moveDeccelAmount = (50 * moveDecceleration) / maxMoveSpeed;
     }
