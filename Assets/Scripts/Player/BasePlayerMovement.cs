@@ -64,6 +64,12 @@ public class BasePlayerMovement : MonoBehaviour
     private bool isWallSliding;
     private bool isWallHanging;
 
+    [Header("Dash Settings")]
+    public float dashLength;
+    public float dashDistance;
+    public bool canDash = true;
+    public bool isDashing = false;
+
 
     private IEnumerator jumpBufferLogic;
     private IEnumerator coyoteTimeLogic;
@@ -87,9 +93,13 @@ public class BasePlayerMovement : MonoBehaviour
         isGrounded = CheckGrounded();
         GroundedChecks();
 
+        FacingDirection();
+
         // Movement Logic
-        if(!hasWallJumped)
-        MovementLogic();
+        if ((!hasWallJumped))
+        {
+            MovementLogic();
+        }
 
         // Wall Interaction Logic
         TouchingWall();
@@ -105,6 +115,8 @@ public class BasePlayerMovement : MonoBehaviour
     #endregion
 
     #region Movement Logic
+
+
     public void Move(InputAction.CallbackContext context)
     {
         horizontalValue = context.ReadValue<Vector2>().x;
@@ -113,16 +125,12 @@ public class BasePlayerMovement : MonoBehaviour
     private void MovementLogic()
     {
         float lerpAmount = 1;
+        float accelRate;
 
         // Calculate the direction we want to move in and our desired velocity.
         float targetSpeed = horizontalValue * maxMoveSpeed;
         // We can reduce are control using Lerp() this smooths changes to are direction and speed.
         targetSpeed = Mathf.Lerp(rb.linearVelocityX, targetSpeed, lerpAmount);
-
-        float accelRate;
-
-        // Gets an acceleration value based on if we are accelerating (includes turning) 
-        // or trying to decelerate (stop). As well as applying a multiplier if we're air borne.
 
         // To understand the syntax, understand this: The ? operator is an if statment, whereas the : operator is an else statement.
         // So what this is saying is if the targetspeed is above the bare minimum, then accelerate, else, deccelerate.
@@ -133,14 +141,24 @@ public class BasePlayerMovement : MonoBehaviour
             accelRate = (Mathf.Abs(targetSpeed) > 0.01f) ? moveAccelAmount * accelInAir : moveDeccelAmount * deccelInAir;
 
         float speedDif = targetSpeed - rb.linearVelocityX;
+        
         // Calculate force along x-axis to apply to the player.
-
         float movement = speedDif * accelRate;
 
         //Convert this to a vector and apply to rigidbody
+        if(!isDashing)
         rb.AddForce(movement * Vector2.right, ForceMode2D.Force);
     }
 
+    float directionValue;
+
+    private void FacingDirection()
+    {
+        if (horizontalValue > 0)
+            directionValue = 1;
+        else if(horizontalValue < 0)
+            directionValue = -1;
+    }
     #endregion
 
     #region Jump Logic
@@ -153,12 +171,8 @@ public class BasePlayerMovement : MonoBehaviour
     {
         // If the player has jumped and is landing.
         if (hasJumped && !justJumped)
-        {
-            if (isGrounded)
-            {
+            if (isGrounded)        
                 hasJumped = false;
-            }
-        }
     }
 
     public void Jump(InputAction.CallbackContext context)
@@ -228,6 +242,40 @@ public class BasePlayerMovement : MonoBehaviour
             }
         }
     }
+    #endregion
+
+    #region Dash Logic
+
+    public void StartDash(InputAction.CallbackContext context)
+    {
+        if (context.started)
+        {
+            StartCoroutine(TimedDash(dashLength));
+        }
+    }
+
+    private IEnumerator TimedDash(float dashTime)
+    {
+        isDashing = true;
+        canDash = false;
+        if(isWallSliding || isWallHanging)
+        {
+            rb.constraints = RigidbodyConstraints2D.FreezePositionY | RigidbodyConstraints2D.FreezeRotation;
+            rb.linearVelocity = new Vector2(0, rb.linearVelocityY);
+            rb.linearVelocity = new Vector2(dashDistance * (directionValue * -1), rb.linearVelocityY);
+        }
+        else
+        rb.constraints = RigidbodyConstraints2D.FreezePositionY | RigidbodyConstraints2D.FreezeRotation;
+        rb.linearVelocity = new Vector2 (0, rb.linearVelocityY);
+        rb.linearVelocity = new Vector2(dashDistance * directionValue, rb.linearVelocityY);
+
+        yield return new WaitForSeconds(dashTime);
+
+        rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+        isDashing = false;
+        canDash = true;
+    }
+
     #endregion
 
     #region Wall Interaction Logic
@@ -360,8 +408,6 @@ public class BasePlayerMovement : MonoBehaviour
         Gizmos.color = Color.red;
         Vector2 checkPos = (Vector2)transform.position + Vector2.right * wallDirection * wallCheckDistance;
         Gizmos.DrawWireSphere(checkPos, wallCheckerRadius);
-
-
     }
 
     // Unity Callback, called when the inspector updates.
