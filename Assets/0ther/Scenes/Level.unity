@@ -1053,16 +1053,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BasePlayerMovement
   moveSpeed: 10
   maxMoveSpeed: 15
-  moveAcceleration: 0.5
-  moveAccelAmount: 1.6666666
+  moveAcceleration: 0.45
+  moveAccelAmount: 1.5
   moveDecceleration: 0.3
   moveDeccelAmount: 1
   accelInAir: 0.6
   deccelInAir: 0.5
-  doConserveMomentum: 1
   jumpHeight: 23
   groundedChecker: {fileID: 379503945}
-  groundedCheckRadius: 0.1
+  groundedCheckRadius: 0.15
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
@@ -1072,7 +1071,7 @@ MonoBehaviour:
   jumpBuffered: 0
   fastFallSpeed: 10
   fastFallActive: 0
-  coyoteTimer: 0.5
+  coyoteTimer: 0.07
   coyoteTime: 0
   justJumped: 0
   wallCheckerRadius: 0.1
