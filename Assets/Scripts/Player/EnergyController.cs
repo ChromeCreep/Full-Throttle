@@ -19,7 +19,7 @@ public class EnergyController : MonoBehaviour
     private void FixedUpdate()
     {
         // If player is moving, they're storing energy.
-        if(playerPosition.position.x != playerXChecker)
+        if(playerPosition.position.x != playerXChecker && energyAmount != 3)
         {
             energyIncrement = energyIncrement + 0.005f;
             playerXChecker = playerPosition.position.x;
@@ -28,10 +28,14 @@ public class EnergyController : MonoBehaviour
 
     private void Update()
     {
-        if (energyIncrement >= 1f)
+        if (energyIncrement >= 1f && energyAmount != 3)
         {
             energyAmount++;
             energyIncrement = 0f;
+        }
+        else if (energyAmount <= 3)
+        {
+            return;
         }
     }
 

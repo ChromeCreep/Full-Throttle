@@ -1039,7 +1039,7 @@ MonoBehaviour:
   playerPosition: {fileID: 0}
   playerXChecker: 0
   energyIncrement: 0
-  energyAmount: 0
+  energyAmount: 2
   hasEnergy: 0
 --- !u!114 &640606268
 MonoBehaviour:
@@ -1055,6 +1055,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BasePlayerMovement
   moveSpeed: 10
   maxMoveSpeed: 15
+  verticalValue: 0
   moveAcceleration: 0.45
   moveAccelAmount: 1.5
   moveDecceleration: 0.3
@@ -1077,12 +1078,12 @@ MonoBehaviour:
   coyoteTime: 0
   justJumped: 0
   wallCheckerRadius: 0.1
-  wallSlideSpeed: 3.5
+  wallSlideSpeed: 1
   wallCheckDistance: 0.5
   wallJumpForce: {x: 13, y: 25}
-  wallJumpTimer: 0.2
+  wallJumpTimer: 0.25
   dashLength: 0.15
-  dashDistance: 27.5
+  dashDistance: 25
   canDash: 1
   isDashing: 0
 --- !u!114 &640606269

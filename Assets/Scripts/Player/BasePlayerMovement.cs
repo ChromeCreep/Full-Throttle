@@ -17,6 +17,7 @@ public class BasePlayerMovement : MonoBehaviour
     [SerializeField] private float maxMoveSpeed;
     private Rigidbody2D rb;
     private float horizontalValue;
+    public float verticalValue;
 
     [Header("Acceleration Settings")]
     public float moveAcceleration; //The speed at which our player accelerates to max speed, can be set to runMaxSpeed for instant acceleration down to 0 for none at all
@@ -70,6 +71,7 @@ public class BasePlayerMovement : MonoBehaviour
     public bool canDash = true;
     public bool isDashing = false;
 
+    bool movingDown;
 
     private IEnumerator jumpBufferLogic;
     private IEnumerator coyoteTimeLogic;
@@ -104,8 +106,9 @@ public class BasePlayerMovement : MonoBehaviour
         // Wall Interaction Logic
         TouchingWall();
         WallJump();
-        WallHang();
+        //WallHang();
         WallSlide();
+            
 
         // Jumping Logic
         JumpLogic();
@@ -120,6 +123,7 @@ public class BasePlayerMovement : MonoBehaviour
     public void Move(InputAction.CallbackContext context)
     {
         horizontalValue = context.ReadValue<Vector2>().x;
+        verticalValue = context.ReadValue<Vector2>().y;
     }
 
     private void MovementLogic()
@@ -258,19 +262,22 @@ public class BasePlayerMovement : MonoBehaviour
     {
         isDashing = true;
         canDash = false;
-        if(isWallSliding || isWallHanging)
+        if (isWallSliding || isWallHanging)
         {
             rb.constraints = RigidbodyConstraints2D.FreezePositionY | RigidbodyConstraints2D.FreezeRotation;
             rb.linearVelocity = new Vector2(0, rb.linearVelocityY);
             rb.linearVelocity = new Vector2(dashDistance * (directionValue * -1), rb.linearVelocityY);
         }
         else
-        rb.constraints = RigidbodyConstraints2D.FreezePositionY | RigidbodyConstraints2D.FreezeRotation;
-        rb.linearVelocity = new Vector2 (0, rb.linearVelocityY);
-        rb.linearVelocity = new Vector2(dashDistance * directionValue, rb.linearVelocityY);
+        {
+            rb.constraints = RigidbodyConstraints2D.FreezePositionY | RigidbodyConstraints2D.FreezeRotation;
+            rb.linearVelocity = new Vector2(0, rb.linearVelocityY);
+            rb.linearVelocity = new Vector2(dashDistance * directionValue, rb.linearVelocityY);
+        }
 
-        yield return new WaitForSeconds(dashTime);
+            yield return new WaitForSeconds(dashTime);
 
+        rb.linearVelocity = new Vector2(rb.linearVelocity.x / 2, rb.linearVelocityY);
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
         isDashing = false;
         canDash = true;
@@ -292,8 +299,7 @@ public class BasePlayerMovement : MonoBehaviour
         }
         else
         {
-            // CHANGE TO MAKE WALL DETECT RADIUS 0.
-            wallDirection = 100000;
+            wallDirection = 1000000;
         }
 
         // Calculate detection position from Transform center.
@@ -341,11 +347,17 @@ public class BasePlayerMovement : MonoBehaviour
 
     private void WallSlide()
     {
-        if (isTouchingWall && !isGrounded && rb.linearVelocity.y < 0)
+        if (isTouchingWall && !isGrounded && rb.linearVelocity.y < 0 && verticalValue >= 0)
         {
             isWallSliding = true;
 
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, -wallSlideSpeed));
+        }
+        else if (isTouchingWall && !isGrounded && verticalValue < 0)
+        {
+            isWallSliding = true;
+
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, -wallSlideSpeed * 6));
         }
         else
         {
