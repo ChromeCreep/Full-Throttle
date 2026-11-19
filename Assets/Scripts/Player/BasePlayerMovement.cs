@@ -70,6 +70,7 @@ public class BasePlayerMovement : MonoBehaviour
     public float dashDistance;
     public bool canDash = true;
     public bool isDashing = false;
+    public TrailRenderer trailRenderer;
 
     bool movingDown;
 
@@ -267,12 +268,14 @@ public class BasePlayerMovement : MonoBehaviour
             rb.constraints = RigidbodyConstraints2D.FreezePositionY | RigidbodyConstraints2D.FreezeRotation;
             rb.linearVelocity = new Vector2(0, rb.linearVelocityY);
             rb.linearVelocity = new Vector2(dashDistance * (directionValue * -1), rb.linearVelocityY);
+            trailRenderer.emitting = true;
         }
         else
         {
             rb.constraints = RigidbodyConstraints2D.FreezePositionY | RigidbodyConstraints2D.FreezeRotation;
             rb.linearVelocity = new Vector2(0, rb.linearVelocityY);
             rb.linearVelocity = new Vector2(dashDistance * directionValue, rb.linearVelocityY);
+            trailRenderer.emitting = true;
         }
 
             yield return new WaitForSeconds(dashTime);
@@ -281,6 +284,9 @@ public class BasePlayerMovement : MonoBehaviour
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
         isDashing = false;
         canDash = true;
+
+        yield return new WaitForSeconds(0.2f);
+        trailRenderer.emitting = false;
     }
 
     #endregion
@@ -297,9 +303,17 @@ public class BasePlayerMovement : MonoBehaviour
             else if (horizontalValue < 0)
                 wallDirection = -1;
         }
-        else
+        else if (horizontalValue == 0)
         {
-            wallDirection = 1000000;
+            if(rb.linearVelocityX > 0)
+                wallDirection = 1;
+            
+            if(rb.linearVelocityX < 0)
+                wallDirection = -1;
+        }
+        else if (horizontalValue == 0 && rb.linearVelocityX == 0)
+        {
+            wallDirection = 0;
         }
 
         // Calculate detection position from Transform center.
