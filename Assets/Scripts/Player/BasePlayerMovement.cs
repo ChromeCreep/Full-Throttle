@@ -355,6 +355,8 @@ public class BasePlayerMovement : MonoBehaviour
             coyoteTime = false;
             hasJumped = true;
             justJumped = true;
+            fastFallActive = false;
+            rb.gravityScale = originalGravityScale;
 
             // Disable wall interactions.
             isWallHanging = false;
