@@ -87,12 +87,13 @@ public class BasePlayerMovement : MonoBehaviour
         originalGravityScale = rb.gravityScale;
 
         energyUsage = GetComponent<EnergyController>();
-        energyAmount = energyUsage.energyAmount;
     }
 
     // Update is called once per frame
     void Update()
     {
+        energyAmount = energyUsage.energyAmount;
+
         isGrounded = CheckGrounded();
         GroundedChecks();
 
@@ -100,9 +101,12 @@ public class BasePlayerMovement : MonoBehaviour
 
         // Movement Logic
         if ((!hasWallJumped))
-        {
             MovementLogic();
-        }
+       
+        if (horizontalValue != 0)
+            isMoving = true;
+        else
+            isMoving = false;
 
         // Wall Interaction Logic
         TouchingWall();
@@ -120,6 +124,7 @@ public class BasePlayerMovement : MonoBehaviour
 
     #region Movement Logic
 
+    public bool isMoving;
 
     public void Move(InputAction.CallbackContext context)
     {
@@ -254,8 +259,12 @@ public class BasePlayerMovement : MonoBehaviour
     public void StartDash(InputAction.CallbackContext context)
     {
         if (context.started)
-        {
-            StartCoroutine(TimedDash(dashLength));
+        { 
+            if (energyUsage.energyAmount > 0)
+            {
+                StartCoroutine(TimedDash(dashLength));
+                energyUsage.energyAmount -= 1;
+            }
         }
     }
 

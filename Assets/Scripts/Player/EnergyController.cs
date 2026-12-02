@@ -1,14 +1,23 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class EnergyController : MonoBehaviour
 {
     public Transform playerPosition;
     public float playerXChecker;
+    public BasePlayerMovement playerVar;
 
     [Header("Energy Settings")]
-    public float energyIncrement;
+    [HideInInspector] public float energyIncrement;
+    public float energyIncrementAmount;
     public int energyAmount;
+    public float maxEnergyIncrement;
+    public float maxEnergy;
     public bool hasEnergy;
+
+    [Header("Display Energy Bar Settings")]
+    public Image energyBuildUpBar;
+    public Image energyBar;
 
     private void Start()
     {
@@ -19,37 +28,31 @@ public class EnergyController : MonoBehaviour
     private void FixedUpdate()
     {
         // If player is moving, they're storing energy.
-        if(playerPosition.position.x != playerXChecker && energyAmount != 3)
+        if(playerVar.isGrounded && playerVar.isMoving && energyAmount != maxEnergy)
         {
-            energyIncrement = energyIncrement + 0.005f;
+            energyIncrement = energyIncrement + energyIncrementAmount;
             playerXChecker = playerPosition.position.x;
         }
+
+        DisplayEnergyController();
     }
 
     private void Update()
     {
-        if (energyIncrement >= 1f && energyAmount != 3)
+        if (energyIncrement >= 100f && energyAmount != maxEnergy)
         {
             energyAmount++;
             energyIncrement = 0f;
         }
-        else if (energyAmount <= 3)
+        else if (energyAmount <= maxEnergy)
         {
             return;
         }
     }
 
-    private void UnusedLogic()
+    void DisplayEnergyController()
     {
-        // Energy Jumps
-
-        //if (Input.GetKeyDown(KeyCode.Space))
-        //{
-        //    if ((energyAmount >= 1 && fastFallActive) || (energyAmount >= 1 && !isGrounded && !hasJumped))
-        //    {
-        //        rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpHeight);
-        //        energyAmount -= 1;
-        //    }
-        //}
+        energyBuildUpBar.fillAmount = energyIncrement / maxEnergyIncrement;
+        energyBar.fillAmount = energyAmount / maxEnergy;
     }
 }
