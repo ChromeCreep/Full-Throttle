@@ -72,6 +72,9 @@ public class BasePlayerMovement : MonoBehaviour
     public bool isDashing = false;
     public TrailRenderer trailRenderer;
 
+    [Header("Visual Settings")]
+    public ParticleSystem dustTrail;
+
     bool movingDown;
 
     private IEnumerator jumpBufferLogic;
@@ -119,6 +122,9 @@ public class BasePlayerMovement : MonoBehaviour
         JumpLogic();
         StartCoyoteTime();
         FastFall();
+
+        //Visuals
+        DustEffectHandler();
     }
     #endregion
 
@@ -438,6 +444,16 @@ public class BasePlayerMovement : MonoBehaviour
     #region Collision
 
     #endregion
+
+
+
+    void DustEffectHandler()
+    {
+        if(isMoving && isGrounded)
+        {
+            dustTrail.Play();
+        }
+    }
 
     private void OnDrawGizmos()
     {
