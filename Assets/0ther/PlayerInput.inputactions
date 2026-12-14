@@ -325,7 +325,7 @@
                 {
                     "name": "",
                     "id": "75ce53a3-8a31-49ae-92a9-6aa381e65214",
-                    "path": "<Gamepad>/buttonNorth",
+                    "path": "<Gamepad>/rightTrigger",
                     "interactions": "",
                     "processors": "",
                     "groups": "Gamepad",

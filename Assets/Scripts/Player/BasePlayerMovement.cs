@@ -9,13 +9,17 @@ public class BasePlayerMovement : MonoBehaviour
     #region Variables
     // Used from other scripts.
     private EnergyController energyUsage;
+    public Timer timer;
+    private bool startedLevel;
     private float energyAmount;
+
+    AudioManager audioManager;
 
     // Variables important to the player moving.
     [Header("Movement Settings")]
     [SerializeField] private float moveSpeed;
     [SerializeField] private float maxMoveSpeed;
-    private Rigidbody2D rb;
+    [HideInInspector] public Rigidbody2D rb;
     private float horizontalValue;
     public float verticalValue;
 
@@ -87,9 +91,13 @@ public class BasePlayerMovement : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
 
+        audioManager = GameObject.FindGameObjectWithTag("Audio").GetComponent<AudioManager>();
+
         originalGravityScale = rb.gravityScale;
 
         energyUsage = GetComponent<EnergyController>();
+
+        startedLevel = false;
     }
 
     // Update is called once per frame
@@ -103,13 +111,21 @@ public class BasePlayerMovement : MonoBehaviour
         FacingDirection();
 
         // Movement Logic
-        if ((!hasWallJumped))
-            MovementLogic();
-       
+
         if (horizontalValue != 0)
+        {
             isMoving = true;
+        }
         else
+        {
             isMoving = false;
+        }
+
+        if (horizontalValue != 0 && !startedLevel)
+        {
+            timer.StartTimer();
+            startedLevel = true;
+        }
 
         // Wall Interaction Logic
         TouchingWall();
@@ -125,6 +141,12 @@ public class BasePlayerMovement : MonoBehaviour
 
         //Visuals
         DustEffectHandler();
+    }
+
+    private void FixedUpdate()
+    {
+        if ((!hasWallJumped))
+            MovementLogic();
     }
     #endregion
 
@@ -198,6 +220,7 @@ public class BasePlayerMovement : MonoBehaviour
         {
             jumpBufferLogic = JumpBuffer();
             StartCoroutine(jumpBufferLogic);
+
         }
         // Trigger fast fall if they let go of the jump button.
         else if (context.canceled && !isGrounded)
@@ -214,6 +237,7 @@ public class BasePlayerMovement : MonoBehaviour
             {
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpHeight);
                 coyoteTime = false;
+                audioManager.PlaySFX(audioManager.jump);
 
                 StartCoroutine(HasJumped());
                 Debug.Log("Ground Jump");
@@ -270,6 +294,7 @@ public class BasePlayerMovement : MonoBehaviour
             {
                 StartCoroutine(TimedDash(dashLength));
                 energyUsage.energyAmount -= 1;
+                audioManager.PlaySFX(audioManager.dash);
             }
         }
     }
@@ -372,6 +397,7 @@ public class BasePlayerMovement : MonoBehaviour
             StartCoroutine(HasJumped());
             StartCoroutine(WallJumpTimer());
 
+            audioManager.PlaySFX(audioManager.jump);
             Debug.Log("Wall Jump");
         }
     }
