@@ -5051,6 +5051,7 @@ MonoBehaviour:
   wallCheckDistance: 0.5
   wallJumpForce: {x: 10, y: 24}
   wallJumpTimer: 0.15
+  isWallSliding: 0
   dashLength: 0.15
   dashDistance: 40
   canDash: 1
@@ -13456,7 +13457,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!199 &1594875106
 ParticleSystemRenderer:
   serializedVersion: 7

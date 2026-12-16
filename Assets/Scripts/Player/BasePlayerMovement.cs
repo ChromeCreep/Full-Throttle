@@ -66,7 +66,7 @@ public class BasePlayerMovement : MonoBehaviour
     [SerializeField] private float wallJumpTimer;
     private bool hasWallJumped;
     private bool isTouchingWall;
-    private bool isWallSliding;
+    public bool isWallSliding;
     private bool isWallHanging;
 
     [Header("Dash Settings")]
@@ -363,16 +363,16 @@ public class BasePlayerMovement : MonoBehaviour
         isTouchingWall = Physics2D.OverlapCircle(checkPos, wallCheckerRadius, groundLayer) != null;
     }
 
-    private void WallHang()
-    {
-        if (isTouchingWall && !isGrounded && rb.linearVelocity.y <= 0)
-        {
-            isWallHanging = true;
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);
-        }
-        else
-            isWallHanging = false;
-    }
+    //private void WallHang()
+    //{
+    //    if (isTouchingWall && !isGrounded && rb.linearVelocity.y <= 0)
+    //    {
+    //        isWallHanging = true;
+    //        rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);
+    //    }
+    //    else
+    //        isWallHanging = false;
+    //}
 
     private void WallJump()
     {

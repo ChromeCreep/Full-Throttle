@@ -33,6 +33,11 @@ public class EnergyController : MonoBehaviour
             energyIncrement = energyIncrement + energyIncrementAmount;
             playerXChecker = playerPosition.position.x;
         }
+        else if (playerVar.isWallSliding && energyAmount != maxEnergy)
+        {
+            energyIncrement = energyIncrement + energyIncrementAmount;
+            playerXChecker = playerPosition.position.x;
+        }
 
         DisplayEnergyController();
     }

@@ -14,6 +14,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/0ther/Scenes/Win.unity
     guid: c89cef7051f91974e937ef81ee3f73ea
+  - enabled: 1
+    path: Assets/0ther/Scenes/Credits.unity
+    guid: d994ba4086ac0744985f4e3d213ac730
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
